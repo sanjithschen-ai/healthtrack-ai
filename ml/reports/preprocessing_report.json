@@ -1,0 +1,222 @@
+{
+  "raw_file": "Final_Augmented_dataset_Diseases_and_Symptoms.csv",
+  "raw_shape": [
+    246945,
+    378
+  ],
+  "merged_columns": {
+    "regurgitation": {
+      "sources": [
+        "regurgitation",
+        "regurgitation.1"
+      ],
+      "rows_per_source": {
+        "regurgitation": 2490,
+        "regurgitation.1": 4170
+      },
+      "rows_after_merge": 4170
+    }
+  },
+  "label_named_features": [
+    {
+      "feature": "depression",
+      "rows_with_feature": 10556,
+      "share_of_own_disease_rows_with_feature": 0.503,
+      "share_of_feature_rows_that_are_own_disease": 0.043
+    },
+    {
+      "feature": "drug abuse",
+      "rows_with_feature": 5348,
+      "share_of_own_disease_rows_with_feature": 0.537,
+      "share_of_feature_rows_that_are_own_disease": 0.061
+    },
+    {
+      "feature": "lymphedema",
+      "rows_with_feature": 2685,
+      "share_of_own_disease_rows_with_feature": 0.65,
+      "share_of_feature_rows_that_are_own_disease": 0.122
+    },
+    {
+      "feature": "diaper rash",
+      "rows_with_feature": 939,
+      "share_of_own_disease_rows_with_feature": 0.521,
+      "share_of_feature_rows_that_are_own_disease": 0.497
+    }
+  ],
+  "class_filter": {
+    "min_unique_patterns": 3,
+    "classes_before": 773,
+    "classes_excluded": 75,
+    "rows_removed": 347,
+    "excluded_classes": [
+      "acute fatty liver of pregnancy (aflp)",
+      "adrenal cancer",
+      "amyloidosis",
+      "aspergillosis",
+      "carcinoid syndrome",
+      "cat scratch disease",
+      "chronic ulcer",
+      "connective tissue disorder",
+      "cryptococcosis",
+      "cushing syndrome",
+      "dengue fever",
+      "diabetes",
+      "diabetes insipidus",
+      "diabetic kidney disease",
+      "dislocation of the patella",
+      "edward syndrome",
+      "epidural hemorrhage",
+      "esophageal varices",
+      "foreign body in the nose",
+      "friedrich ataxia",
+      "g6pd enzyme deficiency",
+      "gas gangrene",
+      "granuloma inguinale",
+      "hashimoto thyroiditis",
+      "heart contusion",
+      "heat stroke",
+      "high blood pressure",
+      "histoplasmosis",
+      "human immunodeficiency virus infection (hiv)",
+      "huntington disease",
+      "hypergammaglobulinemia",
+      "hyperlipidemia",
+      "insulin overdose",
+      "kaposi sarcoma",
+      "lichen planus",
+      "lymphangitis",
+      "meckel diverticulum",
+      "moyamoya disease",
+      "myelodysplastic syndrome",
+      "myocarditis",
+      "necrotizing fasciitis",
+      "obesity",
+      "omphalitis",
+      "open wound due to trauma",
+      "open wound of the abdomen",
+      "open wound of the cheek",
+      "open wound of the chest",
+      "open wound of the face",
+      "open wound of the head",
+      "open wound of the jaw",
+      "open wound of the knee",
+      "open wound of the shoulder",
+      "oral leukoplakia",
+      "pelvic fistula",
+      "pemphigus",
+      "poisoning due to antipsychotics",
+      "premature rupture of amniotic membrane",
+      "primary thrombocythemia",
+      "pulmonic valve disease",
+      "reactive arthritis",
+      "rheumatic fever",
+      "rocky mountain spotted fever",
+      "scurvy",
+      "spherocytosis",
+      "sporotrichosis",
+      "testicular cancer",
+      "thalassemia",
+      "trichinosis",
+      "tricuspid valve disease",
+      "turner syndrome",
+      "typhoid fever",
+      "uterine cancer",
+      "vacterl syndrome",
+      "vitamin a deficiency",
+      "von willebrand disease"
+    ]
+  },
+  "features": {
+    "after_merge": 376,
+    "removed_constant_in_train": [
+      "pus_in_sputum",
+      "underweight",
+      "arm_cramps_or_spasms",
+      "abnormal_appearing_tongue",
+      "pallor",
+      "shoulder_cramps_or_spasms",
+      "joint_stiffness_or_tightness",
+      "wrist_weakness",
+      "eye_strain",
+      "pus_in_urine",
+      "abnormal_size_or_shape_of_ear",
+      "low_back_weakness",
+      "elbow_cramps_or_spasms",
+      "feeling_hot_and_cold",
+      "nailbiting",
+      "hip_swelling",
+      "foot_or_toe_cramps_or_spasms",
+      "low_back_swelling",
+      "hip_lump_or_mass",
+      "feeling_hot",
+      "feet_turned_in",
+      "elbow_stiffness_or_tightness",
+      "mass_on_ear",
+      "throat_irritation",
+      "swollen_tongue",
+      "disturbance_of_smell_or_taste",
+      "discharge_in_stools",
+      "pupils_unequal",
+      "thirst",
+      "sleepwalking",
+      "skin_oiliness",
+      "knee_cramps_or_spasms",
+      "posture_problems",
+      "bleeding_in_mouth",
+      "tongue_bleeding",
+      "change_in_skin_mole_size_or_color",
+      "polyuria",
+      "infrequent_menstruation",
+      "mass_on_vulva",
+      "jaw_pain",
+      "eyelid_retracted",
+      "elbow_lump_or_mass",
+      "tongue_pain",
+      "skin_pain",
+      "low_back_stiffness_or_tightness",
+      "skin_on_head_or_neck_looks_infected",
+      "stuttering_or_stammering",
+      "problems_with_orgasm",
+      "nose_deformity",
+      "lump_over_jaw",
+      "hip_weakness",
+      "back_swelling",
+      "ankle_stiffness_or_tightness",
+      "neck_weakness"
+    ],
+    "final_count": 322
+  },
+  "splits": {
+    "train": {
+      "rows": 172531,
+      "fraction": 0.6996,
+      "groups": 104728,
+      "classes_present": 698,
+      "classes_missing": 0
+    },
+    "val": {
+      "rows": 37147,
+      "fraction": 0.1506,
+      "groups": 32532,
+      "classes_present": 698,
+      "classes_missing": 0
+    },
+    "test": {
+      "rows": 36920,
+      "fraction": 0.1497,
+      "groups": 32498,
+      "classes_present": 698,
+      "classes_missing": 0
+    },
+    "group_overlap": {
+      "train&val": 0,
+      "train&test": 0,
+      "val&test": 0
+    },
+    "n_classes": 698
+  },
+  "classes_absent_from_train_dropped": {
+    "val": [],
+    "test": []
+  }
+}
