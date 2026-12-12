@@ -1,0 +1,37 @@
+{
+  "mlp": {
+    "hidden_dims": [
+      256
+    ],
+    "dropout": 0.4480456499617466,
+    "batch_norm": true,
+    "lr": 0.00021711402231880007,
+    "weight_decay": 5.110120656497168e-05,
+    "batch_size": 512,
+    "max_epochs": 100,
+    "early_stopping_patience": 6,
+    "lr_scheduler_patience": 2,
+    "lr_scheduler_factor": 0.5
+  },
+  "logistic_regression": {
+    "alpha": 0.0276689151061033,
+    "class_weight": "balanced",
+    "solver": "lbfgs",
+    "max_iter": 500,
+    "tol": 0.0001
+  },
+  "lightgbm": {
+    "n_estimators": 400,
+    "learning_rate": 0.09781801964118501,
+    "num_leaves": 29,
+    "max_depth": -1,
+    "min_child_samples": 32,
+    "colsample_bytree": 0.8005575058716043,
+    "subsample": 0.8832290311184181,
+    "subsample_freq": 1,
+    "reg_alpha": 1.4610865886287176e-08,
+    "reg_lambda": 5.360294728728285,
+    "max_delta_step": 3.3994812107955625,
+    "early_stopping_rounds": 15
+  }
+}
