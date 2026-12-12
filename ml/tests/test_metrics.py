@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from ml.src.evaluate import (
+from ml.src.metrics import (
     compute_metrics,
     expected_calibration_error,
     multiclass_log_loss,
@@ -53,3 +53,31 @@ def test_compute_metrics_keys_and_ranges(example) -> None:
     metrics = compute_metrics(y, proba)
     assert {"top1_accuracy", "top3_accuracy", "macro_f1", "log_loss", "ece"} <= metrics.keys()
     assert 0 <= metrics["macro_f1"] <= 1
+
+
+def test_pattern_ceiling_counts_conflicts() -> None:
+    from ml.src.metrics import pattern_ceiling
+
+    # group 0: labels 1,1,2 (top-1 can get 2 of 3); group 1: label 3 (always right)
+    y = np.array([1, 1, 2, 3])
+    groups = np.array([0, 0, 0, 1])
+    ceiling = pattern_ceiling(y, groups, ks=(1, 3))
+    assert ceiling["top1"] == pytest.approx(3 / 4)
+    assert ceiling["top3"] == 1.0
+
+
+def test_confused_pairs_reports_most_common_mistake() -> None:
+    from ml.src.metrics import confused_pairs
+
+    proba = np.array([[0.1, 0.9], [0.2, 0.8], [0.9, 0.1]])
+    pairs = confused_pairs(np.array([0, 0, 0]), proba, ["a", "b"])
+    assert pairs[0] == {"true": "a", "predicted": "b", "count": 2, "share_of_true_class": 0.667}
+
+
+def test_reliability_table_bins_sum_to_rows() -> None:
+    from ml.src.metrics import reliability_table
+
+    rng = np.random.default_rng(0)
+    proba = rng.dirichlet(np.ones(5), size=200)
+    rows = reliability_table(rng.integers(0, 5, 200), proba)
+    assert sum(r["count"] for r in rows) == 200

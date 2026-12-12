@@ -1,0 +1,530 @@
+{
+  "logistic_regression": {
+    "top1_accuracy": 0.925108353299055,
+    "top3_accuracy": 0.9886935687942499,
+    "top5_accuracy": 0.996015829003688,
+    "macro_precision": 0.8580742768324229,
+    "macro_recall": 0.9013156566626827,
+    "macro_f1": 0.8689991299887094,
+    "weighted_f1": 0.9257009919172224,
+    "log_loss": 0.1800927370786667,
+    "ece": 0.007156179025723102,
+    "ceiling": {
+      "top1": 0.9777101784800926,
+      "top3": 0.9986001561364309,
+      "top5": 0.9999192397771017
+    },
+    "reliability": [
+      {
+        "bin_low": 0.06666666666666667,
+        "bin_high": 0.13333333333333333,
+        "count": 1,
+        "mean_confidence": 0.10962928086519241,
+        "accuracy": 0.0
+      },
+      {
+        "bin_low": 0.13333333333333333,
+        "bin_high": 0.2,
+        "count": 24,
+        "mean_confidence": 0.17218554019927979,
+        "accuracy": 0.3333333333333333
+      },
+      {
+        "bin_low": 0.2,
+        "bin_high": 0.26666666666666666,
+        "count": 121,
+        "mean_confidence": 0.2425370216369629,
+        "accuracy": 0.2066115702479339
+      },
+      {
+        "bin_low": 0.26666666666666666,
+        "bin_high": 0.3333333333333333,
+        "count": 200,
+        "mean_confidence": 0.30318546295166016,
+        "accuracy": 0.325
+      },
+      {
+        "bin_low": 0.3333333333333333,
+        "bin_high": 0.4,
+        "count": 404,
+        "mean_confidence": 0.36833569407463074,
+        "accuracy": 0.33663366336633666
+      },
+      {
+        "bin_low": 0.4,
+        "bin_high": 0.4666666666666667,
+        "count": 487,
+        "mean_confidence": 0.43427300453186035,
+        "accuracy": 0.43737166324435317
+      },
+      {
+        "bin_low": 0.4666666666666667,
+        "bin_high": 0.5333333333333333,
+        "count": 862,
+        "mean_confidence": 0.5061240792274475,
+        "accuracy": 0.49303944315545245
+      },
+      {
+        "bin_low": 0.5333333333333333,
+        "bin_high": 0.6,
+        "count": 1039,
+        "mean_confidence": 0.564668595790863,
+        "accuracy": 0.5226179018286814
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.6666666666666666,
+        "count": 735,
+        "mean_confidence": 0.6332647204399109,
+        "accuracy": 0.5931972789115646
+      },
+      {
+        "bin_low": 0.6666666666666666,
+        "bin_high": 0.7333333333333333,
+        "count": 787,
+        "mean_confidence": 0.6991994976997375,
+        "accuracy": 0.6772554002541296
+      },
+      {
+        "bin_low": 0.7333333333333333,
+        "bin_high": 0.8,
+        "count": 697,
+        "mean_confidence": 0.7662248611450195,
+        "accuracy": 0.7460545193687231
+      },
+      {
+        "bin_low": 0.8,
+        "bin_high": 0.8666666666666667,
+        "count": 725,
+        "mean_confidence": 0.8342609405517578,
+        "accuracy": 0.7779310344827586
+      },
+      {
+        "bin_low": 0.8666666666666667,
+        "bin_high": 0.9333333333333333,
+        "count": 907,
+        "mean_confidence": 0.9020273089408875,
+        "accuracy": 0.8820286659316428
+      },
+      {
+        "bin_low": 0.9333333333333333,
+        "bin_high": 1.0,
+        "count": 30158,
+        "mean_confidence": 0.9958518147468567,
+        "accuracy": 0.997977319450892
+      }
+    ],
+    "confused_pairs": [
+      {
+        "true": "noninfectious gastroenteritis",
+        "predicted": "infectious gastroenteritis",
+        "count": 33,
+        "share_of_true_class": 0.246
+      },
+      {
+        "true": "psychotic disorder",
+        "predicted": "schizophrenia",
+        "count": 32,
+        "share_of_true_class": 0.244
+      },
+      {
+        "true": "infectious gastroenteritis",
+        "predicted": "noninfectious gastroenteritis",
+        "count": 30,
+        "share_of_true_class": 0.145
+      },
+      {
+        "true": "acute bronchitis",
+        "predicted": "chronic obstructive pulmonary disease (copd)",
+        "count": 24,
+        "share_of_true_class": 0.113
+      },
+      {
+        "true": "cholecystitis",
+        "predicted": "gallstone",
+        "count": 24,
+        "share_of_true_class": 0.126
+      },
+      {
+        "true": "dry eye of unknown cause",
+        "predicted": "corneal disorder",
+        "count": 23,
+        "share_of_true_class": 0.193
+      },
+      {
+        "true": "temporary or benign blood in urine",
+        "predicted": "bladder disorder",
+        "count": 23,
+        "share_of_true_class": 0.183
+      },
+      {
+        "true": "skin polyp",
+        "predicted": "skin disorder",
+        "count": 21,
+        "share_of_true_class": 0.216
+      },
+      {
+        "true": "personality disorder",
+        "predicted": "schizophrenia",
+        "count": 20,
+        "share_of_true_class": 0.154
+      },
+      {
+        "true": "pyelonephritis",
+        "predicted": "kidney stone",
+        "count": 19,
+        "share_of_true_class": 0.158
+      },
+      {
+        "true": "marijuana abuse",
+        "predicted": "personality disorder",
+        "count": 19,
+        "share_of_true_class": 0.104
+      },
+      {
+        "true": "cystitis",
+        "predicted": "bladder disorder",
+        "count": 18,
+        "share_of_true_class": 0.088
+      },
+      {
+        "true": "dry eye of unknown cause",
+        "predicted": "diabetic retinopathy",
+        "count": 17,
+        "share_of_true_class": 0.143
+      },
+      {
+        "true": "seborrheic keratosis",
+        "predicted": "skin pigmentation disorder",
+        "count": 17,
+        "share_of_true_class": 0.136
+      },
+      {
+        "true": "skin pigmentation disorder",
+        "predicted": "skin polyp",
+        "count": 17,
+        "share_of_true_class": 0.143
+      },
+      {
+        "true": "chronic obstructive pulmonary disease (copd)",
+        "predicted": "asthma",
+        "count": 13,
+        "share_of_true_class": 0.111
+      },
+      {
+        "true": "cataract",
+        "predicted": "retinal detachment",
+        "count": 13,
+        "share_of_true_class": 0.121
+      },
+      {
+        "true": "spinal stenosis",
+        "predicted": "neuralgia",
+        "count": 13,
+        "share_of_true_class": 0.083
+      },
+      {
+        "true": "cystitis",
+        "predicted": "temporary or benign blood in urine",
+        "count": 13,
+        "share_of_true_class": 0.064
+      },
+      {
+        "true": "macular degeneration",
+        "predicted": "diabetic retinopathy",
+        "count": 12,
+        "share_of_true_class": 0.094
+      }
+    ],
+    "confidence_top1_quantiles": {
+      "0.05": 0.5194226503372192,
+      "0.25": 0.9837236404418945,
+      "0.5": 0.9990072846412659,
+      "0.75": 0.9999858140945435,
+      "0.95": 1.0
+    },
+    "train_seconds": 53.23828890000004,
+    "val_rows_per_second_cpu": 222849.06291713205,
+    "latency_ms_p50": 0.13599998783320189,
+    "latency_ms_p95": 0.24944000761024648,
+    "model_size_mb": 0.8633098602294922,
+    "params": {
+      "alpha": 0.0276689151061033,
+      "class_weight": "balanced",
+      "solver": "lbfgs",
+      "max_iter": 500,
+      "tol": 0.0001
+    }
+  },
+  "mlp": {
+    "top1_accuracy": 0.918782135838695,
+    "top3_accuracy": 0.987239884782082,
+    "top5_accuracy": 0.9952082267747059,
+    "macro_precision": 0.86500004540453,
+    "macro_recall": 0.8610850007879195,
+    "macro_f1": 0.8567892519069219,
+    "weighted_f1": 0.9178827123682372,
+    "log_loss": 0.18276803195476532,
+    "ece": 0.006709833060637414,
+    "ceiling": {
+      "top1": 0.9777101784800926,
+      "top3": 0.9986001561364309,
+      "top5": 0.9999192397771017
+    },
+    "reliability": [
+      {
+        "bin_low": 0.0,
+        "bin_high": 0.06666666666666667,
+        "count": 2,
+        "mean_confidence": 0.06115713343024254,
+        "accuracy": 0.0
+      },
+      {
+        "bin_low": 0.06666666666666667,
+        "bin_high": 0.13333333333333333,
+        "count": 12,
+        "mean_confidence": 0.12142132967710495,
+        "accuracy": 0.08333333333333333
+      },
+      {
+        "bin_low": 0.13333333333333333,
+        "bin_high": 0.2,
+        "count": 105,
+        "mean_confidence": 0.17686860263347626,
+        "accuracy": 0.2
+      },
+      {
+        "bin_low": 0.2,
+        "bin_high": 0.26666666666666666,
+        "count": 243,
+        "mean_confidence": 0.24339081346988678,
+        "accuracy": 0.27983539094650206
+      },
+      {
+        "bin_low": 0.26666666666666666,
+        "bin_high": 0.3333333333333333,
+        "count": 365,
+        "mean_confidence": 0.3028477430343628,
+        "accuracy": 0.27945205479452057
+      },
+      {
+        "bin_low": 0.3333333333333333,
+        "bin_high": 0.4,
+        "count": 507,
+        "mean_confidence": 0.37066909670829773,
+        "accuracy": 0.34911242603550297
+      },
+      {
+        "bin_low": 0.4,
+        "bin_high": 0.4666666666666667,
+        "count": 550,
+        "mean_confidence": 0.4334186315536499,
+        "accuracy": 0.38727272727272727
+      },
+      {
+        "bin_low": 0.4666666666666667,
+        "bin_high": 0.5333333333333333,
+        "count": 869,
+        "mean_confidence": 0.506060779094696,
+        "accuracy": 0.5017261219792866
+      },
+      {
+        "bin_low": 0.5333333333333333,
+        "bin_high": 0.6,
+        "count": 1014,
+        "mean_confidence": 0.5656872987747192,
+        "accuracy": 0.5187376725838264
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.6666666666666666,
+        "count": 962,
+        "mean_confidence": 0.6318475008010864,
+        "accuracy": 0.6081081081081081
+      },
+      {
+        "bin_low": 0.6666666666666666,
+        "bin_high": 0.7333333333333333,
+        "count": 738,
+        "mean_confidence": 0.6981324553489685,
+        "accuracy": 0.6815718157181572
+      },
+      {
+        "bin_low": 0.7333333333333333,
+        "bin_high": 0.8,
+        "count": 511,
+        "mean_confidence": 0.7654220461845398,
+        "accuracy": 0.7553816046966731
+      },
+      {
+        "bin_low": 0.8,
+        "bin_high": 0.8666666666666667,
+        "count": 405,
+        "mean_confidence": 0.8321915864944458,
+        "accuracy": 0.8049382716049382
+      },
+      {
+        "bin_low": 0.8666666666666667,
+        "bin_high": 0.9333333333333333,
+        "count": 512,
+        "mean_confidence": 0.90373694896698,
+        "accuracy": 0.919921875
+      },
+      {
+        "bin_low": 0.9333333333333333,
+        "bin_high": 1.0,
+        "count": 30352,
+        "mean_confidence": 0.9960908889770508,
+        "accuracy": 0.9987809699525567
+      }
+    ],
+    "confused_pairs": [
+      {
+        "true": "infectious gastroenteritis",
+        "predicted": "noninfectious gastroenteritis",
+        "count": 56,
+        "share_of_true_class": 0.271
+      },
+      {
+        "true": "psychotic disorder",
+        "predicted": "schizophrenia",
+        "count": 29,
+        "share_of_true_class": 0.221
+      },
+      {
+        "true": "cholecystitis",
+        "predicted": "gallstone",
+        "count": 23,
+        "share_of_true_class": 0.12
+      },
+      {
+        "true": "dry eye of unknown cause",
+        "predicted": "corneal disorder",
+        "count": 20,
+        "share_of_true_class": 0.168
+      },
+      {
+        "true": "acute bronchitis",
+        "predicted": "chronic obstructive pulmonary disease (copd)",
+        "count": 20,
+        "share_of_true_class": 0.094
+      },
+      {
+        "true": "temporary or benign blood in urine",
+        "predicted": "bladder disorder",
+        "count": 20,
+        "share_of_true_class": 0.159
+      },
+      {
+        "true": "seborrheic keratosis",
+        "predicted": "skin pigmentation disorder",
+        "count": 20,
+        "share_of_true_class": 0.16
+      },
+      {
+        "true": "skin polyp",
+        "predicted": "skin disorder",
+        "count": 19,
+        "share_of_true_class": 0.196
+      },
+      {
+        "true": "kidney stone",
+        "predicted": "pyelonephritis",
+        "count": 16,
+        "share_of_true_class": 0.107
+      },
+      {
+        "true": "dry eye of unknown cause",
+        "predicted": "diabetic retinopathy",
+        "count": 16,
+        "share_of_true_class": 0.134
+      },
+      {
+        "true": "skin pigmentation disorder",
+        "predicted": "skin polyp",
+        "count": 16,
+        "share_of_true_class": 0.134
+      },
+      {
+        "true": "pyelonephritis",
+        "predicted": "kidney stone",
+        "count": 14,
+        "share_of_true_class": 0.117
+      },
+      {
+        "true": "chronic obstructive pulmonary disease (copd)",
+        "predicted": "asthma",
+        "count": 14,
+        "share_of_true_class": 0.12
+      },
+      {
+        "true": "tooth disorder",
+        "predicted": "gum disease",
+        "count": 14,
+        "share_of_true_class": 0.151
+      },
+      {
+        "true": "personality disorder",
+        "predicted": "schizophrenia",
+        "count": 14,
+        "share_of_true_class": 0.108
+      },
+      {
+        "true": "temporary or benign blood in urine",
+        "predicted": "cystitis",
+        "count": 13,
+        "share_of_true_class": 0.103
+      },
+      {
+        "true": "cystitis",
+        "predicted": "bladder disorder",
+        "count": 13,
+        "share_of_true_class": 0.064
+      },
+      {
+        "true": "skin pigmentation disorder",
+        "predicted": "seborrheic keratosis",
+        "count": 13,
+        "share_of_true_class": 0.109
+      },
+      {
+        "true": "personality disorder",
+        "predicted": "marijuana abuse",
+        "count": 13,
+        "share_of_true_class": 0.1
+      },
+      {
+        "true": "acute bronchospasm",
+        "predicted": "pneumonia",
+        "count": 12,
+        "share_of_true_class": 0.077
+      }
+    ],
+    "confidence_top1_quantiles": {
+      "0.05": 0.47366654872894287,
+      "0.25": 0.9858627319335938,
+      "0.5": 0.9987888932228088,
+      "0.75": 0.9999788999557495,
+      "0.95": 1.0
+    },
+    "train_seconds": 40.15882110001985,
+    "val_rows_per_second_cpu": 167760.24470271202,
+    "latency_ms_p50": 0.23259999579750001,
+    "latency_ms_p95": 0.34466000361135224,
+    "model_size_mb": 1.0067834854125977,
+    "params": {
+      "hidden_dims": [
+        256
+      ],
+      "dropout": 0.4480456499617466,
+      "batch_norm": true,
+      "lr": 0.00021711402231880007,
+      "weight_decay": 5.110120656497168e-05,
+      "batch_size": 512,
+      "max_epochs": 100,
+      "early_stopping_patience": 6,
+      "lr_scheduler_patience": 2,
+      "lr_scheduler_factor": 0.5
+    }
+  }
+}

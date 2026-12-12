@@ -184,6 +184,13 @@ class TorchMLPClassifier:
         ]
         return torch.cat(out).numpy()
 
+    def to_device(self, device: str) -> "TorchMLPClassifier":
+        """Move the trained network (e.g. to CPU for serving)."""
+        self.device = torch.device(device)
+        if self.network is not None:
+            self.network.to(self.device)
+        return self
+
     def serialized_size_bytes(self) -> int:
         """Size of the saved state_dict."""
         buffer = io.BytesIO()

@@ -28,7 +28,7 @@ import psutil
 from scipy import sparse
 
 from ml.src import config
-from ml.src.evaluate import compute_metrics, per_class_f1
+from ml.src.metrics import compute_metrics, per_class_f1
 from ml.src.preprocessing import load_processed
 from ml.src.utils import set_seed, setup_logging
 

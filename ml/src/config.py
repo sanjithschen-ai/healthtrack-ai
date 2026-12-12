@@ -133,6 +133,19 @@ TUNING_BUDGET: dict[str, dict[str, int]] = {
 TUNING_METRIC: str = "macro_f1"
 
 # ---------------------------------------------------------------------------
+# Final evaluation (Phase 6)
+# ---------------------------------------------------------------------------
+FINAL_DIR: Path = REPORTS_DIR / "final"
+
+# Tuned models compared on validation before the single test-set evaluation.
+FINAL_CANDIDATES: list[str] = ["logistic_regression", "mlp"]
+
+# Chosen from the tuned validation comparison (ml/reports/tuning): best macro F1,
+# top-3 and log loss, calibration equal to the MLP, cheapest to serve, no
+# PyTorch dependency, interpretable weights. Only this model sees the test split.
+FINAL_MODEL: str = "logistic_regression"
+
+# ---------------------------------------------------------------------------
 # Reproducibility
 # ---------------------------------------------------------------------------
 RANDOM_SEED: int = 42
