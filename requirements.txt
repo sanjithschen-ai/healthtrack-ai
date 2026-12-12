@@ -1,0 +1,35 @@
+# HealthTrack AI — ML pipeline dependencies (Python 3.11 or 3.12 recommended)
+#
+# PyTorch is NOT listed here: the RTX 5050 (Blackwell, sm_120) needs a CUDA 12.8+
+# build, which must come from the PyTorch index. Install it first, e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# (or the newest CUDA build shown at https://pytorch.org/get-started/locally/)
+#
+# After a working install, freeze exact versions for reproducibility:
+#   pip freeze > requirements.lock.txt
+
+# Core data stack
+numpy>=1.26
+pandas>=2.2
+pyarrow>=15.0
+scipy>=1.11
+
+# Modelling
+scikit-learn>=1.5
+lightgbm>=4.3
+optuna>=3.6
+joblib>=1.3
+
+# Data acquisition
+kagglehub>=0.3
+
+# Visualisation and notebooks
+matplotlib>=3.8
+seaborn>=0.13
+jupyterlab>=4.0
+ipykernel>=6.29
+
+# Testing
+pytest>=8.0
+
+# Deferred until justified (Phase 4/5): xgboost, catboost, mlflow
