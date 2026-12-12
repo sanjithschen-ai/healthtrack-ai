@@ -1,0 +1,32 @@
+{
+  "dataset_handle": "dhivyeshrk/diseases-and-symptoms-dataset",
+  "dataset_url": "https://www.kaggle.com/datasets/dhivyeshrk/diseases-and-symptoms-dataset",
+  "downloaded_at_utc": "2026-12-12T10:29:55+00:00",
+  "kagglehub_version": "1.0.3",
+  "source_path": "C:\\Users\\sanji\\.cache\\kagglehub\\datasets\\dhivyeshrk\\diseases-and-symptoms-dataset\\versions\\1\\Final_Augmented_dataset_Diseases_and_Symptoms.csv",
+  "raw_file": "Final_Augmented_dataset_Diseases_and_Symptoms.csv",
+  "file_size_bytes": 190786867,
+  "sha256": "8de90603ebada467fc2703db2ee4292856e52d64e94982ef926df22fa0c21320",
+  "verification": {
+    "n_rows": 246945,
+    "n_columns": 378,
+    "n_features": 377,
+    "n_classes": 773,
+    "target_column": "diseases",
+    "duplicate_header_names": [],
+    "missing_values_features": 0,
+    "missing_values_target": 0,
+    "empty_string_targets": 0,
+    "non_binary_cells": 0,
+    "features_are_binary": true,
+    "in_memory_mb_float32": 361.2,
+    "matches_expected": {
+      "n_rows": true,
+      "n_features": true,
+      "n_classes": true
+    }
+  },
+  "licence": null,
+  "licence_verified_by_developer": false,
+  "provenance_notes": null
+}
