@@ -1,0 +1,114 @@
+{
+  "shape": {
+    "rows": 246945,
+    "features": 377,
+    "classes": 773
+  },
+  "memory_mb_uint8": 89.3,
+  "label_issues": {
+    "leading_trailing_whitespace": 0,
+    "case_insensitive_collisions": 0,
+    "non_ascii": 0
+  },
+  "symptom_name_issues": {
+    "leading_trailing_whitespace": 0,
+    "uppercase_present": 0,
+    "pandas_dedup_suffix_like_.1": 1,
+    "collisions_after_normalisation": 0
+  },
+  "unique_feature_values": [
+    0,
+    1
+  ],
+  "zero_symptom_rows": 0,
+  "duplicates": {
+    "unique_patterns": 169888,
+    "rows_repeating_a_pattern": 77057,
+    "exact_duplicate_rows_pattern_and_label": 57298,
+    "conflicting_patterns": 12634,
+    "rows_in_conflicting_patterns": 39728,
+    "pct_rows_in_conflicting_patterns": 16.09,
+    "max_labels_for_one_pattern": 26,
+    "accuracy_ceiling": {
+      "top1": 0.9162,
+      "top3": 0.9862,
+      "top5": 0.9956
+    }
+  },
+  "class_distribution": {
+    "min": 1,
+    "median": 168.0,
+    "mean": 319.5,
+    "max": 1219,
+    "imbalance_ratio_max_over_min": 1219.0,
+    "largest_class": "cystitis",
+    "smallest_class": "typhoid fever"
+  },
+  "rare_classes": {
+    "classes_with_<2_rows": 19,
+    "classes_with_<5_rows": 52,
+    "classes_with_<7_rows": 73,
+    "classes_with_<10_rows": 96,
+    "classes_with_<20_rows": 166,
+    "classes_with_<50_rows": 246,
+    "classes_with_<2_unique_patterns": 46,
+    "classes_with_<3_unique_patterns": 75,
+    "classes_with_<5_unique_patterns": 115,
+    "classes_with_<10_unique_patterns": 186
+  },
+  "symptom_frequency": {
+    "constant_never_present": 49,
+    "constant_always_present": 0,
+    "present_in_<10_rows": 56,
+    "prevalence_<0.1%": 93,
+    "prevalence_<1%": 227,
+    "max_prevalence_pct": 13.08,
+    "most_common_symptom": "sharp abdominal pain"
+  },
+  "sparsity": {
+    "density_pct": 1.415,
+    "dense_uint8_mb": 88.8,
+    "csr_mb": 7.2
+  },
+  "active_symptoms_per_row": {
+    "count": 246945.0,
+    "mean": 5.33,
+    "std": 1.64,
+    "min": 1.0,
+    "25%": 4.0,
+    "50%": 5.0,
+    "75%": 6.0,
+    "max": 12.0,
+    "pct_rows_with_<=3": 13.1
+  },
+  "correlation": {
+    "pairs_abs_phi_>=0.99": 0,
+    "pairs_abs_phi_>=0.8": 0,
+    "pairs_abs_phi_>=0.5": 2,
+    "max_abs_phi": 0.7701
+  },
+  "disease_profiles": {
+    "symptoms_ever_seen_per_disease_median": 7.0,
+    "symptoms_ever_seen_per_disease_min": 2,
+    "symptoms_ever_seen_per_disease_max": 12,
+    "diseases_with_a_symptom_in_100pct_of_rows": 144,
+    "median_of_top_symptom_prevalence": 0.8
+  },
+  "shared_symptoms": {
+    "median_diseases_per_symptom": 7.0,
+    "max_diseases_per_symptom": 135,
+    "symptoms_in_only_one_disease": 40,
+    "symptoms_in_no_disease_at_1pct": 49,
+    "rows_containing_a_disease_specific_symptom_pct": 2.44
+  },
+  "leakage": {
+    "pct_rows_whose_pattern_appears_more_than_once": 49.14,
+    "symptom_columns_named_like_a_disease": [
+      "depression",
+      "drug abuse",
+      "lymphedema",
+      "diaper rash"
+    ],
+    "single_symptom_perfect_predictors": 4
+  }
+}
