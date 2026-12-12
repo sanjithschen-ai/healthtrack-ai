@@ -58,6 +58,81 @@ FEATURE_SCHEMA_PATH: Path = PROCESSED_DATA_DIR / "feature_schema.json"
 LABEL_MAPPING_PATH: Path = PROCESSED_DATA_DIR / "disease_labels.json"
 
 # ---------------------------------------------------------------------------
+# Baseline training (Phase 4)
+# ---------------------------------------------------------------------------
+BASELINE_DIR: Path = REPORTS_DIR / "baseline"
+
+# CPU threads for scikit-learn and LightGBM. The Ryzen 7 260 has 8 cores /
+# 16 threads; using physical cores avoids oversubscription.
+N_JOBS: int = 8
+
+# Starting settings, deliberately close to library defaults. Constraints are
+# only added where the dataset makes a default impractical (noted inline).
+BASELINE_PARAMS: dict[str, dict] = {
+    "bernoulli_nb": {"alpha": 1.0},
+    "logistic_regression": {"alpha": 1.0, "solver": "lbfgs", "max_iter": 300, "tol": 1e-4},
+    "extra_trees": {
+        "n_estimators": 100,
+        "max_features": "sqrt",
+        # Each tree node stores one probability per class (698), so fully
+        # grown trees would need tens of GB. Leaves need >= 2 samples.
+        "min_samples_leaf": 2,
+        "max_leaf_nodes": 2000,
+    },
+    "lightgbm": {
+        "n_estimators": 400,          # upper bound; early stopping picks the count
+        "learning_rate": 0.1,
+        "num_leaves": 15,             # one tree per class per round, so keep trees small
+        "min_child_samples": 5,
+        # With 698 classes each class's hessian sum is tiny, so unclipped leaf
+        # values explode and validation loss diverges after one round (seen in
+        # testing). Capping the leaf output keeps boosting stable.
+        "max_delta_step": 2.0,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "early_stopping_rounds": 15,
+    },
+    "mlp": {
+        "hidden_dims": [512, 256, 128],
+        "dropout": 0.3,
+        "batch_norm": True,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "batch_size": 1024,
+        "max_epochs": 60,
+        "early_stopping_patience": 6,
+        "lr_scheduler_patience": 2,
+        "lr_scheduler_factor": 0.5,
+    },
+}
+
+# Inference latency: number of single-row predictions to time.
+LATENCY_SAMPLES: int = 200
+
+# ---------------------------------------------------------------------------
+# Hyperparameter tuning (Phase 5)
+# ---------------------------------------------------------------------------
+TUNING_DIR: Path = REPORTS_DIR / "tuning"
+OPTUNA_STORAGE: str = f"sqlite:///{(TUNING_DIR / 'optuna_studies.db').as_posix()}"
+
+# Selected from the Phase 4 baseline (see ml/reports/baseline/baseline_report.md).
+TUNING_MODELS: list[str] = ["mlp", "logistic_regression", "lightgbm"]
+
+# Budget per model: tuning stops at whichever limit is reached first.
+# Approximate cost per trial on the target laptop: MLP ~1 min (GPU),
+# logistic regression ~2 min, LightGBM ~4-8 min.
+TUNING_BUDGET: dict[str, dict[str, int]] = {
+    "mlp": {"n_trials": 30, "timeout_minutes": 45},
+    "logistic_regression": {"n_trials": 15, "timeout_minutes": 40},
+    "lightgbm": {"n_trials": 10, "timeout_minutes": 45},
+    "bernoulli_nb": {"n_trials": 30, "timeout_minutes": 5},
+}
+
+# Objective maximised on the validation split (spec priority: macro F1).
+TUNING_METRIC: str = "macro_f1"
+
+# ---------------------------------------------------------------------------
 # Reproducibility
 # ---------------------------------------------------------------------------
 RANDOM_SEED: int = 42
