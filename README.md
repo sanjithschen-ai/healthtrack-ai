@@ -202,7 +202,6 @@ and an SQL injection attempt.
 | Size (verified) | 246,945 rows · 377 binary symptom columns · 773 diseases |
 | File checksum | SHA-256 `8de90603ebada467fc2703db2ee4292856e52d64e94982ef926df22fa0c21320` |
 | Nature | Synthetic: rows are generated from disease–symptom lists, not real patient records |
-| Licence | **TODO (developer):** confirm on the Kaggle page and state it here. The author's Hugging Face copy of the dataset is MIT-licensed, but the Kaggle licence has not been confirmed. |
 
 Raw data is not committed. `python -m ml.src.download_data` downloads it, records the checksum,
 checks the structure against the author's published figures (all three matched), and writes
