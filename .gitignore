@@ -1,36 +1,70 @@
+# ---------------------------------------------------------------------------
 # Python
+# ---------------------------------------------------------------------------
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
+dist/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
 .venv/
 venv/
-.env
+env/
 
+# ---------------------------------------------------------------------------
+# Secrets: never commit credentials
+# ---------------------------------------------------------------------------
+.env
+.env.*
+kaggle.json
+
+# ---------------------------------------------------------------------------
 # Jupyter
+# ---------------------------------------------------------------------------
 .ipynb_checkpoints/
 
-# Data (never commit raw or processed data; keep folder placeholders)
+# ---------------------------------------------------------------------------
+# Data: never commit raw or processed data (recreated by the pipeline);
+# keep the empty folders
+# ---------------------------------------------------------------------------
 ml/data/raw/*
 ml/data/processed/*
 !ml/data/raw/.gitkeep
 !ml/data/processed/.gitkeep
 
-# Model artifacts: the final model (< 1 MB) is committed so the app runs
-# straight after cloning; any other binaries are not.
+# ---------------------------------------------------------------------------
+# Model artifacts: the final model (< 1 MB) and its JSON metadata are
+# committed so the app runs straight after cloning; other binaries are not
+# ---------------------------------------------------------------------------
 ml/artifacts/*.joblib
 !ml/artifacts/model.joblib
 ml/artifacts/*.pt
 ml/artifacts/*.pth
 ml/artifacts/*.txt
 
+# ---------------------------------------------------------------------------
+# Local databases: saved results and Optuna studies stay on this machine
+# ---------------------------------------------------------------------------
+instance/
+*.db
+*.sqlite3
+
 # Experiment tracking
 mlruns/
 mlartifacts/
-optuna*.db
 
-# IDE / OS
-.vscode/
+# ---------------------------------------------------------------------------
+# Logs, editors and operating systems
+# ---------------------------------------------------------------------------
+*.log
 .idea/
+.vscode/
 Thumbs.db
+desktop.ini
 .DS_Store

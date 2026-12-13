@@ -97,10 +97,21 @@ cannot distinguish an unreported symptom from an absent one.
 | Single symptoms that perfectly predict a disease | 4 | Inspect (pending); likely the same 4 columns |
 | Suffixed column name | 1 column ending `.N` | Inspect whether it duplicates another symptom |
 
-A column named after its own disease is effectively the label inside the features. If inspection
-confirms this, the options are to keep it (a user really might type "depression") and document that
-these predictions are trivial, or to drop it. **Recommendation: keep it and flag it in the model card**,
-since removing user-meaningful inputs would hurt the app and the effect is limited to 4 classes.
+**Resolved after preprocessing** (`preprocessing_report.json`):
+
+- `regurgitation` is a strict subset of `regurgitation.1` (all 2,490 rows also have `.1`), so the two
+  were merged with logical OR without information loss.
+- The four disease-named columns are **not** label leakage: only 4.3% (`depression`), 6.1%
+  (`drug abuse`), 12.2% (`lymphedema`) and 49.7% (`diaper rash`) of rows with the symptom belong to the
+  same-named disease, and each appears in about half to two-thirds of that disease's rows. They are kept
+  as ordinary symptoms.
+
+**Class filter outcome:** 75 classes (347 rows, 0.14%) were excluded. They include common real-world
+conditions such as diabetes, high blood pressure, HIV, dengue fever, typhoid fever and obesity, which
+the app therefore cannot suggest. This must be stated in the README and model card.
+
+**Features:** 54 symptoms were removed as constant in the training split (49 never present anywhere,
+5 present only in excluded classes or outside the training split), leaving 322.
 
 ## 7. Recommended preprocessing strategy (Phase 3)
 
