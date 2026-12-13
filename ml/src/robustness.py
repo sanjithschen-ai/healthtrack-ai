@@ -23,8 +23,14 @@ import pandas as pd
 from scipy import sparse
 
 from ml.src import config
+from ml.src.calibration import BUCKETS, SymptomCountCalibrator, fit_temperature
 from ml.src.evaluate import fit_candidate
-from ml.src.metrics import compute_metrics, top_k_accuracy
+from ml.src.metrics import (
+    compute_metrics,
+    expected_calibration_error,
+    multiclass_log_loss,
+    top_k_accuracy,
+)
 from ml.src.preprocessing import load_processed
 from ml.src.train import full_width_proba
 from ml.src.utils import setup_logging
@@ -162,6 +168,77 @@ def choose_threshold(curve: pd.DataFrame, target: float) -> float:
     return float(ok["threshold"].min())
 
 
+def choose_low_threshold(y: np.ndarray, proba: np.ndarray, confident_threshold: float,
+                         target: float, thresholds: np.ndarray) -> float:
+    """Lowest cut-off whose band [cut-off, confident_threshold) reaches the target
+    top-3 accuracy. Returns the confident threshold if no band qualifies."""
+    order = np.argsort(-proba, axis=1)[:, :3]
+    score = np.take_along_axis(proba, order, axis=1).sum(axis=1)
+    in_top3 = (order == y[:, None]).any(axis=1)
+    for t in np.sort(thresholds[thresholds < confident_threshold]):
+        band = (score >= t) & (score < confident_threshold)
+        if band.any() and in_top3[band].mean() >= target:
+            return float(t)
+    return float(confident_threshold)
+
+
+def confidence_level(score: np.ndarray, confident: float, low: float) -> np.ndarray:
+    """Map top-3 scores to 'confident', 'low_confidence' or 'insufficient'."""
+    return np.where(score >= confident, "confident",
+                    np.where(score >= low, "low_confidence", "insufficient"))
+
+
+def level_table(y: np.ndarray, proba: np.ndarray, confident: float, low: float) -> pd.DataFrame:
+    """Share of inputs and top-3 accuracy at each confidence level."""
+    order = np.argsort(-proba, axis=1)[:, :3]
+    score = np.take_along_axis(proba, order, axis=1).sum(axis=1)
+    in_top3 = (order == y[:, None]).any(axis=1)
+    levels = confidence_level(score, confident, low)
+    rows = []
+    for level in ("confident", "low_confidence", "insufficient"):
+        mask = levels == level
+        rows.append({"level": level, "share": float(mask.mean()),
+                     "top3_accuracy": float(in_top3[mask].mean()) if mask.any() else np.nan})
+    return pd.DataFrame(rows).set_index("level")
+
+
+def calibration_sets(X: sparse.csr_matrix, y: np.ndarray, rng: np.random.Generator
+                     ) -> dict[str, tuple[sparse.csr_matrix, np.ndarray]]:
+    """Held-out inputs grouped by symptom-count bucket."""
+    sets = {}
+    for k in (1, 2, 3):
+        X_k, eligible = keep_k_symptoms(X, k, rng)
+        sets[str(k)] = (X_k[eligible], y[eligible])
+    long_rows = np.diff(X.indptr) >= 4
+    parts, labels = [X[long_rows]], [y[long_rows]]
+    for k in (4, 5):
+        X_k, eligible = keep_k_symptoms(X, k, rng)
+        parts.append(X_k[eligible])
+        labels.append(y[eligible])
+    sets["4+"] = (sparse.vstack(parts).tocsr(), np.concatenate(labels))
+    return sets
+
+
+def calibration_report(raw_predict: Callable[[sparse.csr_matrix], np.ndarray],
+                       calibrator: SymptomCountCalibrator,
+                       sets: dict[str, tuple[sparse.csr_matrix, np.ndarray]]) -> pd.DataFrame:
+    """ECE and log loss per bucket, before and after calibration."""
+    rows = []
+    for bucket, (X_b, y_b) in sets.items():
+        raw = raw_predict(X_b)
+        cal = calibrator.calibrate(raw, np.diff(X_b.indptr))
+        rows.append({"bucket": bucket, "rows": len(y_b),
+                     "temperature": calibrator.temperatures[bucket],
+                     "top1_accuracy": top_k_accuracy(y_b, raw, 1),
+                     "median_top1_conf_before": float(np.median(raw.max(axis=1))),
+                     "median_top1_conf_after": float(np.median(cal.max(axis=1))),
+                     "ece_before": expected_calibration_error(y_b, raw),
+                     "ece_after": expected_calibration_error(y_b, cal),
+                     "log_loss_before": multiclass_log_loss(y_b, raw),
+                     "log_loss_after": multiclass_log_loss(y_b, cal)})
+    return pd.DataFrame(rows).set_index("bucket")
+
+
 def single_symptom_table(
     predict: Callable[[sparse.csr_matrix], np.ndarray],
     feature_names: list[str], X_train: sparse.csr_matrix, y_train: np.ndarray, n_classes: int,
@@ -230,34 +307,58 @@ def main() -> None:
     logger.info("Short-input top-3 gain %.4f, full-input macro F1 loss %.4f -> use %s training",
                 short_gain, full_loss, chosen)
     model = models[chosen]
-    predict = lambda X: full_width_proba(model, X, n_classes)  # noqa: E731
+    raw_predict = lambda X: full_width_proba(model, X, n_classes)  # noqa: E731
 
-    # ---- abstention threshold on short-input validation -------------------
-    val_short = short_input_set(X_val, np.random.default_rng(config.RANDOM_SEED + 1))
+    # ---- calibration by symptom count, fitted on validation ---------------
+    val_sets = calibration_sets(X_val, y_val, np.random.default_rng(config.RANDOM_SEED + 3))
+    temperatures = {b: fit_temperature(val_sets[b][1], raw_predict(val_sets[b][0]))
+                    for b in BUCKETS}
+    calibrator = SymptomCountCalibrator(temperatures)
+    logger.info("Temperatures by symptom count: %s",
+                {b: round(t, 3) for b, t in temperatures.items()})
+    predict = lambda X: calibrator.calibrate(raw_predict(X), np.diff(X.indptr))  # noqa: E731
+
+    # ---- confidence levels on realistic validation input ------------------
     thresholds = np.round(np.arange(0.0, 1.0001, 0.01), 2)
-    val_curve = coverage_curve(y_val, predict(val_short), thresholds)
-    threshold = choose_threshold(val_curve, config.ABSTENTION_TARGET_TOP3_ACCURACY)
-    logger.info("Abstention threshold (top-3 probability sum): %.2f", threshold)
+    val_app = short_input_set(X_val, np.random.default_rng(config.RANDOM_SEED + 1),
+                              max_keep=config.APP_INPUT_MAX_SYMPTOMS)
+    val_app_proba = predict(val_app)
+    val_curve = coverage_curve(y_val, val_app_proba, thresholds)
+    confident = choose_threshold(val_curve, config.CONFIDENT_TARGET_TOP3_ACCURACY)
+    low = choose_low_threshold(y_val, val_app_proba, confident,
+                               config.LOW_CONFIDENCE_TARGET_TOP3_ACCURACY, thresholds)
+    logger.info("Confidence cut-offs (calibrated top-3 sum): confident >= %.2f, "
+                "low confidence >= %.2f, otherwise insufficient", confident, low)
 
     # ---- report on test ----------------------------------------------------
     X_test, y_test, _ = load_processed("test")
     X_test = X_test.astype(np.float32)
+    test_sets = calibration_sets(X_test, y_test, np.random.default_rng(config.RANDOM_SEED + 4))
+    calib_val = calibration_report(raw_predict, calibrator, val_sets)
+    calib_test = calibration_report(raw_predict, calibrator, test_sets)
     test_table = scenario_table(predict, X_test, y_test, rare_mask, config.RANDOM_SEED)
-    test_short = short_input_set(X_test, np.random.default_rng(config.RANDOM_SEED + 2))
-    test_curve = coverage_curve(y_test, predict(test_short), thresholds)
-    test_full_curve = coverage_curve(y_test, predict(X_test), thresholds)
-    at = lambda c: c.loc[(c["threshold"] - threshold).abs().idxmin()].to_dict()  # noqa: E731
+    test_app = short_input_set(X_test, np.random.default_rng(config.RANDOM_SEED + 2),
+                               max_keep=config.APP_INPUT_MAX_SYMPTOMS)
+    test_app_proba = predict(test_app)
+    test_full_proba = predict(X_test)
+    levels = pd.concat({
+        f"test, 1-{config.APP_INPUT_MAX_SYMPTOMS} symptoms": level_table(y_test, test_app_proba, confident, low),
+        "test, full input": level_table(y_test, test_full_proba, confident, low),
+    }, axis=1)
 
     singles = single_symptom_table(predict, features, X_train, y_train, n_classes)
-    singles["answered"] = singles["top3_confidence"] >= threshold
+    singles["level"] = confidence_level(singles["top3_confidence"].to_numpy(), confident, low)
 
     # ---- save ---------------------------------------------------------------
     for variant, table in val_tables.items():
         table.to_csv(out / f"scenarios_val_{variant}.csv")
     test_table.to_csv(out / "scenarios_test.csv")
-    val_curve.to_csv(out / "coverage_val_short.csv", index=False)
-    test_curve.to_csv(out / "coverage_test_short.csv", index=False)
-    test_full_curve.to_csv(out / "coverage_test_full.csv", index=False)
+    calib_val.to_csv(out / "calibration_val.csv")
+    calib_test.to_csv(out / "calibration_test.csv")
+    levels.to_csv(out / "confidence_levels_test.csv")
+    val_curve.to_csv(out / "coverage_val_app.csv", index=False)
+    coverage_curve(y_test, test_app_proba, thresholds).to_csv(out / "coverage_test_app.csv", index=False)
+    coverage_curve(y_test, test_full_proba, thresholds).to_csv(out / "coverage_test_full.csv", index=False)
     singles.to_csv(out / "single_symptom_confidence.csv", index=False)
     decision = {
         "model": config.FINAL_MODEL,
@@ -268,22 +369,27 @@ def main() -> None:
         "val_short_input_top3_gain": short_gain,
         "val_full_input_macro_f1": {v: m["macro_f1"] for v, m in full_metrics.items()},
         "val_full_input_metrics": full_metrics,
-        "abstention": {
-            "rule": "abstain when the top-3 probabilities sum to less than the threshold",
-            "threshold": threshold,
-            "target_top3_accuracy_answered": config.ABSTENTION_TARGET_TOP3_ACCURACY,
-            "test_short_input": at(test_curve),
-            "test_full_input": at(test_full_curve),
-            "single_symptom_share_answered": float(singles["answered"].mean()),
+        "confidence": {
+            "calibration": {"method": "temperature scaling per symptom-count bucket",
+                            "temperatures": temperatures},
+            "score": "calibrated probability held by the top three suggestions",
+            "confident_threshold": confident,
+            "low_confidence_threshold": low,
+            "targets": {"confident_top3_accuracy": config.CONFIDENT_TARGET_TOP3_ACCURACY,
+                        "low_confidence_band_top3_accuracy":
+                            config.LOW_CONFIDENCE_TARGET_TOP3_ACCURACY,
+                        "app_input_max_symptoms": config.APP_INPUT_MAX_SYMPTOMS},
+            "test_levels": json.loads(levels.to_json()),
+            "single_symptom_levels": singles["level"].value_counts(normalize=True).to_dict(),
         },
     }
     (out / "robustness_decision.json").write_text(
         json.dumps(decision, indent=2, default=float), encoding="utf-8")
-    logger.info("Test scenarios (%s training)\n%s", chosen, test_table.round(4))
-    logger.info("At threshold %.2f: short input %s | full input %s", threshold,
-                {k: round(v, 4) for k, v in at(test_curve).items()},
-                {k: round(v, 4) for k, v in at(test_full_curve).items()})
-    logger.info("Single-symptom inputs answered: %.1f%%", 100 * singles["answered"].mean())
+    logger.info("Calibration on test\n%s", calib_test.round(3))
+    logger.info("Test scenarios (%s training, calibrated)\n%s", chosen, test_table.round(4))
+    logger.info("Confidence levels on test\n%s", levels.round(4))
+    logger.info("Single-symptom inputs by level: %s",
+                {k: round(v, 3) for k, v in decision["confidence"]["single_symptom_levels"].items()})
 
 
 if __name__ == "__main__":

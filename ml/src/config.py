@@ -168,11 +168,19 @@ MASK_AUGMENT_MAX_KEEP: int = 3
 MASK_MIN_SHORT_INPUT_GAIN: float = 0.01
 MASK_MAX_FULL_INPUT_LOSS: float = 0.01
 
-# Abstention: decline to suggest conditions when the three suggestions together
-# hold less probability than a threshold. The threshold is the lowest value at
-# which top-3 accuracy among answered short-input validation cases reaches
-# this target, which maximises how often the app still answers.
-ABSTENTION_TARGET_TOP3_ACCURACY: float = 0.90
+# Confidence levels, applied to calibrated probabilities (temperature per
+# symptom count, fitted on validation). The score is the probability held by
+# the three suggestions together. Both cut-offs are chosen on realistic
+# validation input (each row keeps a random 1..APP_INPUT_MAX_SYMPTOMS symptoms):
+# - "confident": lowest cut-off at which top-3 accuracy among inputs at or
+#   above it reaches CONFIDENT_TARGET_TOP3_ACCURACY;
+# - "low confidence" (shown with a warning): lowest cut-off at which inputs
+#   between it and the confident cut-off still reach
+#   LOW_CONFIDENCE_TARGET_TOP3_ACCURACY;
+# - below that the app shows no suggestions and asks for more symptoms.
+APP_INPUT_MAX_SYMPTOMS: int = 5
+CONFIDENT_TARGET_TOP3_ACCURACY: float = 0.90
+LOW_CONFIDENCE_TARGET_TOP3_ACCURACY: float = 0.50
 
 # ---------------------------------------------------------------------------
 # Model artifacts and inference (Phase 8)

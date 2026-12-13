@@ -7,10 +7,13 @@ renormalised over the top three).
     predictor = SymptomPredictor.load()
     predictor.predict(["fever", "cough", "fatigue"])
 
-Outcomes:
-- ``status="ok"``: three suggestions.
-- ``status="abstained"``: the three suggestions together fall below the
-  abstention threshold (too little information); no suggestions are returned.
+Probabilities are calibrated for the number of symptoms entered (temperature
+scaling, fitted on validation data) and are never renormalised over the top
+three. The probability held by the three suggestions decides the outcome:
+
+- ``status="ok"``: confident; three suggestions.
+- ``status="low_confidence"``: three suggestions shown with a warning.
+- ``status="insufficient_information"``: no suggestions; ask for more symptoms.
 - ``InvalidInputError``: empty input, wrong types, oversized input, or no
   recognised symptoms. Its message is safe to show to users.
 - ``PredictionError``: anything going wrong inside the model.
@@ -33,6 +36,7 @@ import numpy as np
 from scipy import sparse
 
 from ml.src import config
+from ml.src.calibration import SymptomCountCalibrator
 from ml.src.preprocessing import normalise_symptom_name
 
 logger = logging.getLogger(__name__)
@@ -40,7 +44,10 @@ logger = logging.getLogger(__name__)
 EMPTY_INPUT_MESSAGE = "Please enter at least one symptom"
 PREDICTION_FAILURE_MESSAGE = "Unable to predict conditions at this time"
 NO_KNOWN_SYMPTOMS_MESSAGE = "None of the entered symptoms are recognised"
-ABSTAIN_MESSAGE = (
+LOW_CONFIDENCE_MESSAGE = (
+    "These suggestions are uncertain. Adding more symptoms would make them more reliable."
+)
+INSUFFICIENT_MESSAGE = (
     "These symptoms are not specific enough to suggest likely conditions. "
     "Try adding more symptoms."
 )
@@ -65,7 +72,7 @@ class Prediction:
 
 @dataclass
 class PredictionResult:
-    status: str                                    # "ok" or "abstained"
+    status: str  # "ok", "low_confidence" or "insufficient_information"
     predictions: list[Prediction] = field(default_factory=list)
     recognised_symptoms: list[str] = field(default_factory=list)
     unknown_symptoms: list[str] = field(default_factory=list)
@@ -79,7 +86,8 @@ class SymptomPredictor:
     """Loads the exported artifacts once and serves predictions."""
 
     def __init__(self, model: Any, features: list[str], display_names: dict[str, str],
-                 class_names: list[str], top_k: int, abstention_threshold: float,
+                 class_names: list[str], top_k: int, calibrator: SymptomCountCalibrator,
+                 confident_threshold: float, low_confidence_threshold: float,
                  max_symptoms: int, max_symptom_length: int) -> None:
         self.model = model
         self.features = features
@@ -87,7 +95,9 @@ class SymptomPredictor:
         self.display_names = display_names
         self.class_names = class_names
         self.top_k = top_k
-        self.abstention_threshold = abstention_threshold
+        self.calibrator = calibrator
+        self.confident_threshold = confident_threshold
+        self.low_confidence_threshold = low_confidence_threshold
         self.max_symptoms = max_symptoms
         self.max_symptom_length = max_symptom_length
 
@@ -109,7 +119,10 @@ class SymptomPredictor:
             display_names=schema["display_names"],
             class_names=labels["classes"],
             top_k=model_config["top_k"],
-            abstention_threshold=model_config["abstention"]["threshold"],
+            calibrator=SymptomCountCalibrator(
+                model_config["confidence"]["calibration"]["temperatures"]),
+            confident_threshold=model_config["confidence"]["confident_threshold"],
+            low_confidence_threshold=model_config["confidence"]["low_confidence_threshold"],
             max_symptoms=model_config["input_limits"]["max_symptoms"],
             max_symptom_length=model_config["input_limits"]["max_symptom_length"],
         )
@@ -168,24 +181,29 @@ class SymptomPredictor:
         """Top suggested conditions for a list of symptom names."""
         recognised, unknown = self.parse_symptoms(symptoms)
         try:
-            proba = np.asarray(self.model.predict_proba(self.vectorise(recognised)))[0]
-            if proba.shape != (len(self.class_names),) or not np.isfinite(proba).all():
+            raw = np.asarray(self.model.predict_proba(self.vectorise(recognised)))
+            if raw.shape != (1, len(self.class_names)) or not np.isfinite(raw).all():
                 raise ValueError("Model returned invalid probabilities")
+            proba = self.calibrator.calibrate(raw, np.array([len(recognised)]))[0]
         except Exception as exc:  # any model failure becomes a safe, generic error
             logger.exception("Prediction failed")
             raise PredictionError() from exc
 
         top = np.argsort(-proba, kind="stable")[: self.top_k]
+        score = float(proba[top].sum())
         display = [self.display_names.get(s, s) for s in recognised]
-        if proba[top].sum() < self.abstention_threshold:
-            return PredictionResult(status="abstained", recognised_symptoms=display,
-                                    unknown_symptoms=unknown, message=ABSTAIN_MESSAGE)
+        if score < self.low_confidence_threshold:
+            return PredictionResult(status="insufficient_information",
+                                    recognised_symptoms=display, unknown_symptoms=unknown,
+                                    message=INSUFFICIENT_MESSAGE)
+        confident = score >= self.confident_threshold
         return PredictionResult(
-            status="ok",
+            status="ok" if confident else "low_confidence",
             predictions=[Prediction(self.class_names[i], round(float(proba[i]) * 100, 1))
                          for i in top],
             recognised_symptoms=display,
             unknown_symptoms=unknown,
+            message=None if confident else LOW_CONFIDENCE_MESSAGE,
         )
 
 

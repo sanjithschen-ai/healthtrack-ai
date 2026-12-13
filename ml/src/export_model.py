@@ -78,8 +78,10 @@ def build_metadata(n_features: int, n_classes: int, train_rows: int) -> dict[str
             "Trained on synthetic data; no clinical validation.",
             "Accuracy depends strongly on the number of symptoms entered "
             "(test top-3: 12% with 1 symptom, 85% with 3, 99% with full records).",
-            "Confidence is well calibrated for full-length inputs but overconfident "
-            "for 1-2 symptoms; low-information inputs are handled by abstention.",
+            "Confidence is calibrated per number of symptoms entered (temperature "
+            "scaling on validation data); low-information inputs are flagged or withheld.",
+            "The dataset reflects disease-symptom lists, not real-world disease frequency, "
+            "so suggestions can differ from what is clinically most likely.",
             "Cannot distinguish an unreported symptom from a confirmed absent one.",
             f"{len(preprocessing['class_filter']['excluded_classes'])} diseases with too little "
             "data (including diabetes, high blood pressure and HIV) are not supported.",
@@ -119,9 +121,11 @@ def export() -> None:
         "hyperparameters": params,
         "training_variant": robustness["training_variant"],
         "top_k": config.TOP_K_PREDICTIONS,
-        "abstention": {
-            "rule": robustness["abstention"]["rule"],
-            "threshold": robustness["abstention"]["threshold"],
+        "confidence": {
+            "calibration": robustness["confidence"]["calibration"],
+            "score": robustness["confidence"]["score"],
+            "confident_threshold": robustness["confidence"]["confident_threshold"],
+            "low_confidence_threshold": robustness["confidence"]["low_confidence_threshold"],
         },
         "input_limits": {"max_symptoms": config.MAX_SYMPTOMS_PER_REQUEST,
                          "max_symptom_length": config.MAX_SYMPTOM_LENGTH},
@@ -134,7 +138,7 @@ def export() -> None:
         "validation": {k: validation[k] for k in headline},
         "test": {k: test[k] for k in headline},
         "test_ceiling": test["ceiling"],
-        "robustness_abstention": robustness["abstention"],
+        "confidence_levels": robustness["confidence"],
     })
     _write_json(config.MODEL_METADATA_PATH,
                 build_metadata(schema["n_features"], labels["n_classes"], int(len(y_train))))
