@@ -1,0 +1,47 @@
+{
+  "validation": {
+    "top1_accuracy": 0.925108353299055,
+    "top3_accuracy": 0.9886935687942499,
+    "top5_accuracy": 0.996015829003688,
+    "macro_f1": 0.8689991299887094,
+    "weighted_f1": 0.9257009919172224,
+    "macro_precision": 0.8580742768324229,
+    "macro_recall": 0.9013156566626827,
+    "log_loss": 0.1800927370786667,
+    "ece": 0.007156179025723102
+  },
+  "test": {
+    "top1_accuracy": 0.9251895991332612,
+    "top3_accuracy": 0.9882448537378115,
+    "top5_accuracy": 0.9960996749729144,
+    "macro_f1": 0.8798722738035368,
+    "weighted_f1": 0.9254360437019584,
+    "macro_precision": 0.867836829528517,
+    "macro_recall": 0.9102879412687985,
+    "log_loss": 0.1780368834733963,
+    "ece": 0.006959696239484046
+  },
+  "test_ceiling": {
+    "top1": 0.9785482123510293,
+    "top3": 0.9989165763813651,
+    "top5": 0.9998374864572047
+  },
+  "robustness_abstention": {
+    "rule": "abstain when the top-3 probabilities sum to less than the threshold",
+    "threshold": 0.91,
+    "target_top3_accuracy_answered": 0.9,
+    "test_short_input": {
+      "threshold": 0.91,
+      "coverage": 0.3626760563380282,
+      "top3_accuracy_answered": 0.90537714712472,
+      "top1_accuracy_answered": 0.6457057505601195
+    },
+    "test_full_input": {
+      "threshold": 0.91,
+      "coverage": 0.961430119176598,
+      "top3_accuracy_answered": 0.9979434302456615,
+      "top1_accuracy_answered": 0.9449797160243407
+    },
+    "single_symptom_share_answered": 0.14285714285714285
+  }
+}

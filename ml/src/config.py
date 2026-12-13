@@ -175,6 +175,22 @@ MASK_MAX_FULL_INPUT_LOSS: float = 0.01
 ABSTENTION_TARGET_TOP3_ACCURACY: float = 0.90
 
 # ---------------------------------------------------------------------------
+# Model artifacts and inference (Phase 8)
+# ---------------------------------------------------------------------------
+MODEL_PATH: Path = ARTIFACTS_DIR / "model.joblib"
+ARTIFACT_FEATURE_SCHEMA_PATH: Path = ARTIFACTS_DIR / "feature_schema.json"
+ARTIFACT_LABELS_PATH: Path = ARTIFACTS_DIR / "disease_labels.json"
+MODEL_CONFIG_PATH: Path = ARTIFACTS_DIR / "model_config.json"
+EVALUATION_METRICS_PATH: Path = ARTIFACTS_DIR / "evaluation_metrics.json"
+MODEL_METADATA_PATH: Path = ARTIFACTS_DIR / "model_metadata.json"
+
+TOP_K_PREDICTIONS: int = 3
+
+# Input limits protect the service from oversized requests.
+MAX_SYMPTOMS_PER_REQUEST: int = 50
+MAX_SYMPTOM_LENGTH: int = 100
+
+# ---------------------------------------------------------------------------
 # Reproducibility
 # ---------------------------------------------------------------------------
 RANDOM_SEED: int = 42

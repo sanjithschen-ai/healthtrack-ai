@@ -1,0 +1,20 @@
+{
+  "model_type": "logistic_regression",
+  "hyperparameters": {
+    "alpha": 0.0276689151061033,
+    "class_weight": "balanced",
+    "solver": "lbfgs",
+    "max_iter": 500,
+    "tol": 0.0001
+  },
+  "training_variant": "standard",
+  "top_k": 3,
+  "abstention": {
+    "rule": "abstain when the top-3 probabilities sum to less than the threshold",
+    "threshold": 0.91
+  },
+  "input_limits": {
+    "max_symptoms": 50,
+    "max_symptom_length": 100
+  }
+}

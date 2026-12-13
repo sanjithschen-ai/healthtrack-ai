@@ -16,8 +16,10 @@ ml/data/processed/*
 !ml/data/raw/.gitkeep
 !ml/data/processed/.gitkeep
 
-# Model artifacts (binaries are large; small JSON metadata is committed)
+# Model artifacts: the final model (< 1 MB) is committed so the app runs
+# straight after cloning; any other binaries are not.
 ml/artifacts/*.joblib
+!ml/artifacts/model.joblib
 ml/artifacts/*.pt
 ml/artifacts/*.pth
 ml/artifacts/*.txt
