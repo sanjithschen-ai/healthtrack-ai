@@ -35,22 +35,49 @@
       "ece": 0.005433666393035234
     }
   },
-  "abstention": {
-    "rule": "abstain when the top-3 probabilities sum to less than the threshold",
-    "threshold": 0.91,
-    "target_top3_accuracy_answered": 0.9,
-    "test_short_input": {
-      "threshold": 0.91,
-      "coverage": 0.3626760563380282,
-      "top3_accuracy_answered": 0.90537714712472,
-      "top1_accuracy_answered": 0.6457057505601195
+  "confidence": {
+    "calibration": {
+      "method": "temperature scaling per symptom-count bucket",
+      "temperatures": {
+        "1": 1.4339861492329,
+        "2": 1.2938017643144812,
+        "3": 1.199942414532349,
+        "4+": 1.1006415913140926
+      }
     },
-    "test_full_input": {
-      "threshold": 0.91,
-      "coverage": 0.961430119176598,
-      "top3_accuracy_answered": 0.9979434302456615,
-      "top1_accuracy_answered": 0.9449797160243407
+    "score": "calibrated probability held by the top three suggestions",
+    "confident_threshold": 0.64,
+    "low_confidence_threshold": 0.64,
+    "targets": {
+      "confident_top3_accuracy": 0.9,
+      "low_confidence_band_top3_accuracy": 0.5,
+      "app_input_max_symptoms": 5
     },
-    "single_symptom_share_answered": 0.14285714285714285
+    "test_levels": {
+      "('test, 1-5 symptoms', 'share')": {
+        "confident": 0.6575027086,
+        "low_confidence": 0.0,
+        "insufficient": 0.3424972914
+      },
+      "('test, 1-5 symptoms', 'top3_accuracy')": {
+        "confident": 0.8991967044,
+        "low_confidence": null,
+        "insufficient": 0.217635429
+      },
+      "('test, full input', 'share')": {
+        "confident": 0.9901408451,
+        "low_confidence": 0.0,
+        "insufficient": 0.0098591549
+      },
+      "('test, full input', 'top3_accuracy')": {
+        "confident": 0.9916566364,
+        "low_confidence": null,
+        "insufficient": 0.6456043956
+      }
+    },
+    "single_symptom_levels": {
+      "insufficient": 0.84472049689441,
+      "confident": 0.15527950310559005
+    }
   }
 }

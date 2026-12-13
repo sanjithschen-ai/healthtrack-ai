@@ -1,0 +1,6 @@
+,"test, 1-5 symptoms","test, 1-5 symptoms","test, full input","test, full input"
+,share,top3_accuracy,share,top3_accuracy
+level,,,,
+confident,0.6575027085590466,0.8991967044284243,0.9901408450704225,0.9916566363934785
+low_confidence,0.0,,0.0,
+insufficient,0.3424972914409534,0.21763542902332939,0.009859154929577466,0.6456043956043956

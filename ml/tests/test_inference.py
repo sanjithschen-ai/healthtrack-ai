@@ -30,7 +30,8 @@ DISPLAY = {"cough": "cough", "fever": "fever",
 CLASSES = ["appendicitis", "common cold", "eczema", "influenza"]
 
 
-def write_artifacts(directory: Path, threshold: float = 0.0) -> None:
+def write_artifacts(directory: Path, confident: float = 0.0, low: float = 0.0,
+                    temperatures: dict[str, float] | None = None) -> None:
     """Train a tiny model with clear symptom-disease links and save it like export_model."""
     X = np.array([[0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 0, 1], [1, 1, 0, 0]] * 25, dtype=np.float32)
     y = np.array([0, 1, 2, 3] * 25)
@@ -38,8 +39,16 @@ def write_artifacts(directory: Path, threshold: float = 0.0) -> None:
     files = {
         "feature_schema.json": {"n_features": 4, "features": FEATURES, "display_names": DISPLAY},
         "disease_labels.json": {"n_classes": 4, "classes": CLASSES},
-        "model_config.json": {"top_k": 3, "abstention": {"threshold": threshold},
-                              "input_limits": {"max_symptoms": 5, "max_symptom_length": 30}},
+        "model_config.json": {
+            "top_k": 3,
+            "confidence": {
+                "calibration": {"temperatures": temperatures
+                                or {"1": 1.0, "2": 1.0, "3": 1.0, "4+": 1.0}},
+                "confident_threshold": confident,
+                "low_confidence_threshold": low,
+            },
+            "input_limits": {"max_symptoms": 5, "max_symptom_length": 30},
+        },
     }
     for name, payload in files.items():
         (directory / name).write_text(json.dumps(payload), encoding="utf-8")
@@ -161,12 +170,36 @@ def test_invalid_probabilities_become_safe_error(predictor: SymptomPredictor, mo
         predictor.predict(["fever"])
 
 
-def test_low_information_input_abstains(tmp_path: Path) -> None:
-    write_artifacts(tmp_path, threshold=1.01)  # unreachable: always abstain
+def test_insufficient_information_returns_no_predictions(tmp_path: Path) -> None:
+    write_artifacts(tmp_path, confident=1.01, low=1.01)  # unreachable cut-offs
     result = SymptomPredictor.load(tmp_path).predict(["fever"])
-    assert result.status == "abstained"
+    assert result.status == "insufficient_information"
     assert result.predictions == []
     assert result.message
+
+
+def test_low_confidence_returns_predictions_with_warning(tmp_path: Path) -> None:
+    write_artifacts(tmp_path, confident=1.01, low=0.0)
+    result = SymptomPredictor.load(tmp_path).predict(["fever"])
+    assert result.status == "low_confidence"
+    assert len(result.predictions) == 3
+    assert result.message
+
+
+def test_confident_result_has_no_warning(predictor: SymptomPredictor) -> None:
+    result = predictor.predict(["fever"])
+    assert result.status == "ok" and result.message is None
+
+
+def test_calibration_uses_bucket_for_symptom_count(tmp_path: Path) -> None:
+    # Soften only single-symptom inputs; two-symptom inputs keep raw probabilities.
+    write_artifacts(tmp_path, temperatures={"1": 5.0, "2": 1.0, "3": 1.0, "4+": 1.0})
+    softened = SymptomPredictor.load(tmp_path)
+    write_artifacts(tmp_path)
+    raw = SymptomPredictor.load(tmp_path)
+    assert softened.predict(["skin rash"]).predictions[0].confidence < \
+        raw.predict(["skin rash"]).predictions[0].confidence
+    assert softened.predict(["fever", "cough"]).to_dict() == raw.predict(["fever", "cough"]).to_dict()
 
 
 def test_available_symptoms_lists_every_feature(predictor: SymptomPredictor) -> None:
@@ -179,6 +212,6 @@ def test_available_symptoms_lists_every_feature(predictor: SymptomPredictor) -> 
 def test_exported_model_predicts() -> None:
     real = SymptomPredictor.load()
     result = real.predict(real.features[:5])
-    assert result.status in {"ok", "abstained"}
-    if result.status == "ok":
+    assert result.status in {"ok", "low_confidence", "insufficient_information"}
+    if result.status != "insufficient_information":
         assert len(result.predictions) == 3

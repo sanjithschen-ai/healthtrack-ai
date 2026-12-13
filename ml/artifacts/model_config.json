@@ -9,9 +9,19 @@
   },
   "training_variant": "standard",
   "top_k": 3,
-  "abstention": {
-    "rule": "abstain when the top-3 probabilities sum to less than the threshold",
-    "threshold": 0.91
+  "confidence": {
+    "calibration": {
+      "method": "temperature scaling per symptom-count bucket",
+      "temperatures": {
+        "1": 1.4339861492329,
+        "2": 1.2938017643144812,
+        "3": 1.199942414532349,
+        "4+": 1.1006415913140926
+      }
+    },
+    "score": "calibrated probability held by the top three suggestions",
+    "confident_threshold": 0.64,
+    "low_confidence_threshold": 0.64
   },
   "input_limits": {
     "max_symptoms": 50,

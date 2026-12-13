@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-12-13T03:58:58+00:00",
+  "created_at_utc": "2026-12-13T04:59:29+00:00",
   "model_type": "logistic_regression",
   "library": "scikit-learn 1.10.0",
   "python": "3.12.10",
@@ -95,7 +95,8 @@
   "known_limitations": [
     "Trained on synthetic data; no clinical validation.",
     "Accuracy depends strongly on the number of symptoms entered (test top-3: 12% with 1 symptom, 85% with 3, 99% with full records).",
-    "Confidence is well calibrated for full-length inputs but overconfident for 1-2 symptoms; low-information inputs are handled by abstention.",
+    "Confidence is calibrated per number of symptoms entered (temperature scaling on validation data); low-information inputs are flagged or withheld.",
+    "The dataset reflects disease-symptom lists, not real-world disease frequency, so suggestions can differ from what is clinically most likely.",
     "Cannot distinguish an unreported symptom from a confirmed absent one.",
     "75 diseases with too little data (including diabetes, high blood pressure and HIV) are not supported."
   ]
