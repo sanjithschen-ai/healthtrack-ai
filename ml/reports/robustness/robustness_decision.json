@@ -1,0 +1,56 @@
+{
+  "model": "logistic_regression",
+  "training_variant": "standard",
+  "mask_augmentation": {
+    "copies": 1,
+    "max_keep": 3,
+    "train_rows_after": 344708
+  },
+  "val_short_input_top3_gain": -0.005760895900072671,
+  "val_full_input_macro_f1": {
+    "standard": 0.8689991299887094,
+    "masked": 0.8747677286806421
+  },
+  "val_full_input_metrics": {
+    "standard": {
+      "top1_accuracy": 0.925108353299055,
+      "top3_accuracy": 0.9886935687942499,
+      "top5_accuracy": 0.996015829003688,
+      "macro_precision": 0.8580742768324229,
+      "macro_recall": 0.9013156566626827,
+      "macro_f1": 0.8689991299887094,
+      "weighted_f1": 0.9257009919172224,
+      "log_loss": 0.1800927370786667,
+      "ece": 0.007156179025723102
+    },
+    "masked": {
+      "top1_accuracy": 0.9279349611004927,
+      "top3_accuracy": 0.9891242899830404,
+      "top5_accuracy": 0.9965003903410773,
+      "macro_precision": 0.8610663285751259,
+      "macro_recall": 0.9101771853585443,
+      "macro_f1": 0.8747677286806421,
+      "weighted_f1": 0.9283949071193011,
+      "log_loss": 0.1640024483203888,
+      "ece": 0.005433666393035234
+    }
+  },
+  "abstention": {
+    "rule": "abstain when the top-3 probabilities sum to less than the threshold",
+    "threshold": 0.91,
+    "target_top3_accuracy_answered": 0.9,
+    "test_short_input": {
+      "threshold": 0.91,
+      "coverage": 0.3626760563380282,
+      "top3_accuracy_answered": 0.90537714712472,
+      "top1_accuracy_answered": 0.6457057505601195
+    },
+    "test_full_input": {
+      "threshold": 0.91,
+      "coverage": 0.961430119176598,
+      "top3_accuracy_answered": 0.9979434302456615,
+      "top1_accuracy_answered": 0.9449797160243407
+    },
+    "single_symptom_share_answered": 0.14285714285714285
+  }
+}
