@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HealthTrack AI — Symptom Checker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">HealthTrack AI</a>
+    <nav aria-label="Main">
+      <a href="/" aria-current="page">Check symptoms</a>
+      <a href="/saved">Saved results</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="disclaimer" role="note">
+      <strong>Not medical advice.</strong> This is an educational demo trained on synthetic data.
+      It cannot diagnose you. If you feel unwell, contact a doctor; in an emergency, call your
+      local emergency number.
+    </p>
+
+    <section class="card" aria-labelledby="form-title">
+      <h1 id="form-title">What symptoms do you have?</h1>
+      <form id="symptom-form" novalidate>
+        <label for="symptom-input">Add a symptom</label>
+        <div class="input-row">
+          <input id="symptom-input" name="symptom" type="text" list="symptom-options"
+                 autocomplete="off" maxlength="100" placeholder="Start typing, e.g. headache"
+                 aria-describedby="symptom-hint form-error">
+          <datalist id="symptom-options"></datalist>
+          <button type="button" id="add-symptom" class="secondary">Add</button>
+        </div>
+        <p id="symptom-hint" class="hint">
+          Choose from the suggestions. Adding 3 or more symptoms gives more reliable results.
+        </p>
+
+        <ul id="selected-symptoms" class="chips" aria-label="Selected symptoms"></ul>
+        <p id="form-error" class="error" role="alert" hidden></p>
+
+        <div class="actions">
+          <button type="submit" id="check-button">Check symptoms</button>
+          <button type="button" id="clear-button" class="link">Clear all</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" class="card" aria-labelledby="results-title" aria-live="polite" hidden>
+      <h2 id="results-title">Possible conditions</h2>
+      <p id="results-message" class="notice" hidden></p>
+      <ol id="prediction-list" class="predictions"></ol>
+      <p id="confidence-help" class="hint" hidden>
+        Confidence shows how strongly the model links your symptoms to each condition, adjusted
+        for how many symptoms you entered. It is not the medical probability that you have it.
+      </p>
+      <p id="unknown-symptoms" class="notice" hidden></p>
+
+      <form id="save-form" class="save-form" novalidate>
+        <label for="save-note">Note (optional)</label>
+        <input id="save-note" type="text" maxlength="200" placeholder="e.g. Started on Monday">
+        <button type="submit" id="save-button" class="secondary">Save results</button>
+        <p id="save-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">HealthTrack AI · educational demo · not a medical device</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saved results — HealthTrack AI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/saved.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">HealthTrack AI</a>
+    <nav aria-label="Main">
+      <a href="/">Check symptoms</a>
+      <a href="/saved" aria-current="page">Saved results</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Saved results</h1>
+    <p class="hint">Results are stored on this computer only.</p>
+    <p id="saved-error" class="error" role="alert" hidden></p>
+    <p id="saved-empty" class="notice" hidden>
+      No saved results yet. <a href="/">Check your symptoms</a> and save the results to see them here.
+    </p>
+    <ul id="saved-list" class="saved-list" aria-live="polite"></ul>
+  </main>
+
+  <footer class="site-footer">HealthTrack AI · educational demo · not a medical device</footer>
+</body>
+</html>
