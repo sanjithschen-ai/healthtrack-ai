@@ -146,6 +146,35 @@ FINAL_CANDIDATES: list[str] = ["logistic_regression", "mlp"]
 FINAL_MODEL: str = "logistic_regression"
 
 # ---------------------------------------------------------------------------
+# Robustness and abstention (Phase 7)
+# ---------------------------------------------------------------------------
+ROBUSTNESS_DIR: Path = REPORTS_DIR / "robustness"
+
+# Scenarios applied to held-out rows.
+KEEP_K_VALUES: list[int] = [1, 2, 3, 4, 5]        # keep only k of the row's symptoms
+DROP_PROBABILITIES: list[float] = [0.1, 0.3, 0.5]  # drop each symptom with probability p
+IRRELEVANT_ADDITIONS: list[int] = [1, 2, 3]        # add n random symptoms the row lacks
+RARE_SYMPTOM_MAX_PREVALENCE: float = 0.001         # "rare" = in < 0.1% of training rows
+
+# Training-time masking: one extra copy of each training row (with >= 2
+# symptoms) that keeps only a random 1..MASK_AUGMENT_MAX_KEEP of its symptoms.
+# Built from training rows only; validation and test rows are never augmented.
+MASK_AUGMENT_COPIES: int = 1
+MASK_AUGMENT_MAX_KEEP: int = 3
+
+# Adopt the masked model only if it improves short-input (1-3 symptom) top-3
+# accuracy by at least this much on validation while losing at most
+# MASK_MAX_FULL_INPUT_LOSS of full-input macro F1.
+MASK_MIN_SHORT_INPUT_GAIN: float = 0.01
+MASK_MAX_FULL_INPUT_LOSS: float = 0.01
+
+# Abstention: decline to suggest conditions when the three suggestions together
+# hold less probability than a threshold. The threshold is the lowest value at
+# which top-3 accuracy among answered short-input validation cases reaches
+# this target, which maximises how often the app still answers.
+ABSTENTION_TARGET_TOP3_ACCURACY: float = 0.90
+
+# ---------------------------------------------------------------------------
 # Reproducibility
 # ---------------------------------------------------------------------------
 RANDOM_SEED: int = 42
